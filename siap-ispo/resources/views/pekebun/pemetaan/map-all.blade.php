@@ -193,31 +193,6 @@
         background-color: rgba(44, 124, 61, 0.1);
         color: var(--primary-color);
     }
-
-    .user-info-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    .user-info-card .user-name {
-        font-weight: 600;
-        font-size: 1.1rem;
-    }
-
-    .user-info-card .user-role {
-        font-size: 0.9rem;
-        opacity: 0.9;
-    }
-
-    .filter-section {
-        background: #f8f9fa;
-        border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"/>
@@ -229,23 +204,22 @@
                 <div class="card-header-pemetaan text-white">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title-pemetaan">
-                            <i class="fas fa-globe me-2"></i> Pemetaan Semua Kebun
+                            <i class="fas fa-globe me-2"></i> Semua Data Perkebunan Sawit
                         </h4>
                         <div class="d-flex align-items-center gap-3">
-                            <!-- Tab Navigation -->
                             <ul class="nav nav-tabs mb-0" id="viewTabs" role="tablist">
                                 <li class="nav-item" role="presentation">
-                                    <a class="nav-link active" href="{{ route('pekebun.pemetaan.mapall') }}">
-                                        <i class="fas fa-map me-1"></i> Map All
+                                    <a class="nav-link active" href="{{ route('pekebun.pemetaan.map-all') }}">
+                                        <i class="fas fa-map me-1"></i> Map
                                     </a>
                                 </li>
                                 <li class="nav-item" role="presentation">
-                                    <a class="nav-link" href="{{ route('pekebun.pemetaan.tableall') }}">
-                                        <i class="fas fa-table me-1"></i> Table All
+                                    <a class="nav-link" href="{{ route('pekebun.pemetaan.table-all') }}">
+                                        <i class="fas fa-table me-1"></i> Table
                                     </a>
                                 </li>
                             </ul>
-                            <span class="badge badge-pemetaan">Semua Data</span>
+                            <span class="badge badge-pemetaan">Semua Pekebun</span>
                         </div>
                     </div>
                 </div>
@@ -255,32 +229,15 @@
                         <div class="row g-4">
                             <div class="col-xl-4">
                                 <aside class="sidebar-card">
-                                    <!-- Info Pengguna -->
-                                    <div class="user-info-card">
-                                        <div class="user-name">Semua Data Kebun</div>
-                                        <div class="user-role">Total: <strong id="totalKebunAll">0</strong> Kebun</div>
-                                        <small>Menampilkan data semua pengguna</small>
-                                    </div>
-
-                                    <!-- Filter Section -->
-                                    <div class="filter-section">
-                                        <h5><i class="fas fa-filter me-2"></i>Filter Data</h5>
-                                        <div class="mb-3">
-                                            <label class="form-label small">Filter berdasarkan Pekebun:</label>
-                                            <select class="form-select" id="userFilter">
-                                                <option value="">Semua Pekebun</option>
-                                                @foreach($users as $user)
-                                                    <option value="{{ $user->id }}">{{ $user->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label small">Filter berdasarkan Kecamatan:</label>
-                                            <select class="form-select" id="kecamatanFilter">
-                                                <option value="">Semua Kecamatan</option>
-                                                <!-- Options akan diisi oleh JavaScript -->
-                                            </select>
-                                        </div>
+                                    <!-- Filter Pemilik -->
+                                    <div class="sidebar-section">
+                                        <h5><i class="fas fa-filter me-2"></i>Filter Pemilik</h5>
+                                        <select id="ownerFilter" class="form-select">
+                                            <option value="">Semua Pemilik</option>
+                                            @foreach($users as $user)
+                                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                            @endforeach
+                                        </select>
                                     </div>
 
                                     <div class="sidebar-section">
@@ -308,33 +265,40 @@
                                     </div>
 
                                     <div class="sidebar-section">
-                                        <h5><i class="fas fa-chart-pie me-2"></i>Statistik Semua Kebun</h5>
+                                        <h5><i class="fas fa-chart-pie me-2"></i>Statistik Keseluruhan</h5>
                                         <div class="row g-2">
+                                            @php
+                                                $kebunSawit = collect($gisData)->where('properties.deskripsi', 'Kebun Sawit');
+                                                $totalLulus = $kebunSawit->where('properties.statusISPO', 'Lulus')->count();
+                                                $totalProses = $kebunSawit->where('properties.statusISPO', 'Dalam Proses')->count();
+                                                $totalPerbaikan = $kebunSawit->where('properties.statusISPO', 'Perlu Perbaikan')->count();
+                                                $totalLuas = $kebunSawit->sum('properties.luasLahan');
+                                            @endphp
                                             <div class="col-6">
                                                 <div class="stat-card-modern">
                                                     <div class="icon text-success"><i class="fas fa-check-circle"></i></div>
-                                                    <div class="count" id="lulusCount">0</div>
+                                                    <div class="count" id="lulusCount">{{ $totalLulus }}</div>
                                                     <div class="label">LULUS ISPO</div>
                                                 </div>
                                             </div>
                                             <div class="col-6">
                                                 <div class="stat-card-modern">
                                                     <div class="icon text-warning"><i class="fas fa-spinner"></i></div>
-                                                    <div class="count" id="prosesCount">0</div>
+                                                    <div class="count" id="prosesCount">{{ $totalProses }}</div>
                                                     <div class="label">PROSES</div>
                                                 </div>
                                             </div>
                                             <div class="col-6">
                                                 <div class="stat-card-modern">
-                                                    <div class="icon text-info"><i class="fas fa-expand-arrows-alt"></i></div>
-                                                    <div class="count" id="perbaikanCount">0</div>
+                                                    <div class="icon text-danger"><i class="fas fa-exclamation-triangle"></i></div>
+                                                    <div class="count" id="perbaikanCount">{{ $totalPerbaikan }}</div>
                                                     <div class="label">PERBAIKAN</div>
                                                 </div>
                                             </div>
                                             <div class="col-6">
                                                 <div class="stat-card-modern">
                                                     <div class="icon text-primary"><i class="fas fa-ruler-combined"></i></div>
-                                                    <div class="count" id="totalLuas">0</div>
+                                                    <div class="count" id="totalLuas">{{ number_format($totalLuas, 2) }}</div>
                                                     <div class="label">TOTAL HA</div>
                                                 </div>
                                             </div>
@@ -355,14 +319,6 @@
                                             <div class="legend-color" style="width: 20px; height: 20px; background-color: #dc3545; border-radius: 3px; margin-right: 10px;"></div>
                                             <span class="small">Perlu Perbaikan</span>
                                         </div>
-                                        <div class="legend-item d-flex align-items-center mb-2">
-                                            <div class="legend-color" style="width: 20px; height: 20px; background-color: #6f42c1; border-radius: 3px; margin-right: 10px;"></div>
-                                            <span class="small">Titik Kumpul</span>
-                                        </div>
-                                        <div class="legend-item d-flex align-items-center mb-2">
-                                            <div class="legend-color" style="width: 20px; height: 20px; background-color: #fd7e14; border-radius: 3px; margin-right: 10px;"></div>
-                                            <span class="small">Akses Jalan</span>
-                                        </div>
                                     </div>
                                 </aside>
                             </div>
@@ -382,15 +338,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
 <script>
-    // DATA DIAMBIL SECARA DINAMIS DARI CONTROLLER LARAVEL
-    const gisData = @json($gisData);
-    const allUsers = @json($users);
+    // Data dari backend (server-side)
+    const allGisData = @json($gisData);
+    let filteredData = [...allGisData];
 
     let map;
     let featureLayer;
     let currentLayerStyle = "status_ispo";
     let currentBaseMap = "satellite";
-    let filteredData = [...gisData];
+    
     const baseMaps = {
         satellite: { 
             url: "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", 
@@ -436,17 +392,12 @@
         };
     }
 
-    // Fungsi untuk konversi koordinat GeoJSON ke Leaflet
     function convertCoordinates(coords, geometryType) {
         if (geometryType === "point") {
-            // Point: [lng, lat] -> [lat, lng]
             return [coords[1], coords[0]];
         } else if (geometryType === "polyline") {
-            // LineString: [[lng, lat], ...] -> [[lat, lng], ...]
             return coords.map(coord => [coord[1], coord[0]]);
         } else if (geometryType === "polygon") {
-            // Polygon: [[[lng, lat], ...]] -> [[[lat, lng], ...]]
-            // Ambil ring pertama (exterior ring)
             const ring = Array.isArray(coords[0][0]) ? coords[0] : coords;
             return ring.map(coord => [coord[1], coord[0]]);
         }
@@ -454,14 +405,9 @@
     }
 
     function initMap() {
-        // Set view ke Labuhan Tangga Baru, Rohil
         map = L.map("map", { zoomControl: false }).setView([2.05, 100.80], 12);
-        
         L.control.zoom({ position: "bottomright" }).addTo(map);
-        
-        // Base map awal
         updateBaseMap();
-        
         updateFeatures();
     }
 
@@ -506,8 +452,6 @@
 
                 if (feature) {
                     feature.featureData = data;
-                    
-                    // Popup content
                     const p = data.properties;
                     const popupContent = `
                         <div class="p-2" style="min-width: 200px;">
@@ -524,11 +468,8 @@
                     `;
                     
                     feature.bindPopup(popupContent);
-                    feature.on("click", () => zoomToFeature(data.id));
-                    
                     featureLayer.addLayer(feature);
                     
-                    // Tambahkan ke bounds
                     if (data.geometryType === "point") {
                         bounds.extend(coords);
                     } else {
@@ -542,7 +483,6 @@
 
         featureLayer.addTo(map);
 
-        // Auto-fit map ke semua features jika ada
         if (hasValidFeatures && bounds.isValid()) {
             setTimeout(() => {
                 map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
@@ -560,8 +500,31 @@
         updateBaseMap();
     }
 
+    function filterByOwner(ownerId) {
+        if (ownerId === "") {
+            filteredData = [...allGisData];
+        } else {
+            filteredData = allGisData.filter(d => d.properties.pemilikId == ownerId);
+        }
+        updateFeatures();
+        updateStatistics();
+    }
+
+    function updateStatistics() {
+        const kebunData = filteredData.filter((d) => d.properties.deskripsi === "Kebun Sawit");
+        const totalLuas = kebunData.reduce((sum, d) => sum + d.properties.luasLahan, 0);
+        
+        document.getElementById("lulusCount").textContent = 
+            kebunData.filter((d) => d.properties.statusISPO === "Lulus").length;
+        document.getElementById("prosesCount").textContent = 
+            kebunData.filter((d) => d.properties.statusISPO === "Dalam Proses").length;
+        document.getElementById("perbaikanCount").textContent = 
+            kebunData.filter((d) => d.properties.statusISPO === "Perlu Perbaikan").length;
+        document.getElementById("totalLuas").textContent = totalLuas.toFixed(2);
+    }
+
     function zoomToFeature(id) {
-        const data = filteredData.find((d) => d.id === id);
+        const data = allGisData.find((d) => d.id === id);
         if (!data || !map) return;
 
         const coords = convertCoordinates(data.geometry.coordinates, data.geometryType);
@@ -581,57 +544,6 @@
         });
     }
 
-    function initStatistics() {
-        const kebunData = filteredData.filter((d) => d.properties.deskripsi === "Kebun Sawit");
-        const totalLuas = kebunData.reduce((sum, d) => sum + (d.properties.luasLahan || 0), 0);
-        
-        document.getElementById("totalKebunAll").textContent = kebunData.length;
-        document.getElementById("lulusCount").textContent = 
-            kebunData.filter((d) => d.properties.statusISPO === "Lulus").length;
-        document.getElementById("prosesCount").textContent = 
-            kebunData.filter((d) => d.properties.statusISPO === "Dalam Proses").length;
-        document.getElementById("perbaikanCount").textContent = 
-            kebunData.filter((d) => d.properties.statusISPO === "Perlu Perbaikan").length;
-        document.getElementById("totalLuas").textContent = totalLuas.toFixed(2);
-    }
-
-    function initFilters() {
-        // Isi filter kecamatan
-        const kecamatanSet = new Set();
-        gisData.forEach(data => {
-            if (data.properties.kecamatan) {
-                kecamatanSet.add(data.properties.kecamatan);
-            }
-        });
-        
-        const kecamatanFilter = document.getElementById('kecamatanFilter');
-        kecamatanSet.forEach(kecamatan => {
-            const option = document.createElement('option');
-            option.value = kecamatan;
-            option.textContent = kecamatan;
-            kecamatanFilter.appendChild(option);
-        });
-
-        // Event listener untuk filter
-        document.getElementById('userFilter').addEventListener('change', applyFilters);
-        document.getElementById('kecamatanFilter').addEventListener('change', applyFilters);
-    }
-
-    function applyFilters() {
-        const userId = document.getElementById('userFilter').value;
-        const kecamatan = document.getElementById('kecamatanFilter').value;
-
-        filteredData = gisData.filter(data => {
-            const matchesUser = !userId || data.properties.pemilikId == userId;
-            const matchesKecamatan = !kecamatan || data.properties.kecamatan === kecamatan;
-            return matchesUser && matchesKecamatan;
-        });
-
-        updateFeatures();
-        initStatistics();
-    }
-
-    // Function untuk focus ke feature tertentu jika ada parameter
     function checkFocusParameter() {
         const urlParams = new URLSearchParams(window.location.search);
         const focusId = urlParams.get('focus');
@@ -644,19 +556,22 @@
         }
     }
 
-    // Event listener untuk radio button layer
+    // Event Listeners
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('input[name="layerRadio"]').forEach(radio => {
             radio.addEventListener('change', function() {
                 changeLayerStyle(this.value);
             });
         });
+
+        document.getElementById('ownerFilter').addEventListener('change', function() {
+            filterByOwner(this.value);
+        });
     });
 
+    // Initialize
     window.onload = function () {
         initMap();
-        initStatistics();
-        initFilters();
         checkFocusParameter();
     };
 </script>

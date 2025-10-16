@@ -176,10 +176,17 @@
                                    <i class="fas fa-chart-line me-1"></i> Dashboard
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            {{-- <li class="nav-item">
                                 <a class="nav-link {{ request()->is('pekebun/pemetaan*') ? 'active' : '' }}"
                                    href="{{ route('pekebun.pemetaan.map') }}">
                                     <i class="fa-solid fa-map-location-dot me-1"></i> Pemetaan Lahan
+                                </a>
+                            </li> --}}
+                            <!-- MENU BARU: Lihat Semua Data -->
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->is('pekebun/pemetaan/*-all') ? 'active' : '' }}"
+                                href="{{ route('pekebun.pemetaan.map-all') }}">
+                                    <i class="fa-solid fa-globe me-1"></i> Pemetaan
                                 </a>
                             </li>
                             <li class="nav-item">

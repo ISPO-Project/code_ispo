@@ -50,9 +50,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 Route::middleware(['auth', 'pekebun'])->prefix('pekebun')->name('pekebun.')->group(function () {
     Route::get('/dashboard', [PekebunController::class, 'dashboard'])->name('dashboard');
 
-    // Pemetaan Lahan Routes
+    // Pemetaan Lahan Routes (Data Sendiri)
     Route::get('/pemetaan/map', [PemetaanLahanController::class, 'map'])->name('pemetaan.map');
     Route::get('/pemetaan/table', [PemetaanLahanController::class, 'table'])->name('pemetaan.table');
+
+    // Pemetaan Lahan Routes (Semua Data) - BARU
+    Route::get('/pemetaan/map-all', [PemetaanLahanController::class, 'mapAll'])->name('pemetaan.map-all');
+    Route::get('/pemetaan/table-all', [PemetaanLahanController::class, 'tableAll'])->name('pemetaan.table-all');
 
     // DSS Routes untuk Pekebun
     Route::get('/dss', [PekebunController::class, 'dss'])->name('dss.index');
