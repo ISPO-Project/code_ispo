@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('kriteria_ispo', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_kriteria', 100);
+            $table->string('indikator', 100);
+            $table->string('prinsip', 100)->nullable();
+            $table->string('verifier', 100)->nullable();
+            $table->decimal('bobot', 5, 2);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('kriteria_ispo');
+    }
+};
