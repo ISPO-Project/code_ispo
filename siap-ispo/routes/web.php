@@ -16,10 +16,6 @@ Route::get('/', function () {
 // Authentication Routes
 Auth::routes();
 
-// Redirect root to login
-Route::get('/welcome', function () {
-    return redirect('/login');
-});
 
 // Admin Routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

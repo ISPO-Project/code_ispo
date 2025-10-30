@@ -87,12 +87,26 @@ class PemetaanLahanController extends Controller
     }
 
     // ADMIN: Show detail
+    // public function show($id)
+    // {
+    //     $perkebunan = PemetaanLahan::with('pekebun')->findOrFail($id);
+    //     return view('admin.pemetaan.show', compact('perkebunan'));
+    // }
+
     public function show($id)
     {
-        $perkebunan = PemetaanLahan::with('pekebun')->findOrFail($id);
-        return view('admin.pemetaan.show', compact('perkebunan'));
-    }
+        try {
+            $perkebunan = PemetaanLahan::with('pekebun')->findOrFail($id);
 
+            // Debug geometry data
+            logger('Geometry Data:', ['geometry' => $perkebunan->geometry]);
+
+            return view('admin.pemetaan.show', compact('perkebunan'));
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return redirect()->route('admin.pemetaan.index')
+                ->with('error', 'Data pemetaan tidak ditemukan.');
+        }
+    }
     // PEKEBUN: Map view
     public function map()
     {

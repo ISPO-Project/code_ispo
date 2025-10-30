@@ -2,10 +2,24 @@
 
 @section('content')
 <style>
-    :root { --primary-color: #2c7c3d; --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
-    .card { border-radius: 12px; border: none; box-shadow: var(--card-shadow); }
-    .card-header-pemetaan { background: linear-gradient(135deg, var(--primary-color) 0%, #1a3e23 100%); color: white; padding: 1.5rem; }
-    .card-title-pemetaan { font-weight: 600; margin: 0; }
+    :root { 
+        --primary-color: #2c7c3d; 
+        --card-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); 
+    }
+    .card { 
+        border-radius: 12px; 
+        border: none; 
+        box-shadow: var(--card-shadow); 
+    }
+    .card-header-pemetaan { 
+        background: linear-gradient(135deg, var(--primary-color) 0%, #1a3e23 100%); 
+        color: white; 
+        padding: 1.5rem; 
+    }
+    .card-title-pemetaan { 
+        font-weight: 600; 
+        margin: 0; 
+    }
 </style>
 
 <div class="container-fluid my-4">
@@ -32,20 +46,39 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('admin.informasi.store') }}" method="POST">
+                    <form action="{{ route('admin.informasi.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
-                            <label for="judul" class="form-label fw-bold">Judul</label>
-                            <input type="text" class="form-control" id="judul" name="judul" value="{{ old('judul') }}" required>
+                            <label for="judul" class="form-label fw-bold">Judul *</label>
+                            <input type="text" class="form-control" id="judul" name="judul" value="{{ old('judul') }}" required maxlength="100">
                         </div>
+
                         <div class="mb-3">
-                            <label for="prinsip_ispo" class="form-label fw-bold">Prinsip ISPO (Opsional)</label>
-                            <input type="text" class="form-control" id="prinsip_ispo" name="prinsip_ispo" value="{{ old('prinsip_ispo') }}">
+                            <label for="syarat_ispo" class="form-label fw-bold">Syarat ISPO</label>
+                            <input type="text" class="form-control" id="syarat_ispo" name="syarat_ispo" value="{{ old('syarat_ispo') }}" maxlength="100">
                         </div>
+
                         <div class="mb-3">
-                            <label for="konten" class="form-label fw-bold">Konten</label>
-                            <textarea class="form-control" id="konten" name="konten" rows="10" required>{{ old('konten') }}</textarea>
+                            <label for="deskripsi" class="form-label fw-bold">Deskripsi</label>
+                            <input type="text" class="form-control" id="deskripsi" name="deskripsi" value="{{ old('deskripsi') }}" maxlength="100">
                         </div>
+
+                        <div class="mb-3">
+                            <label for="manfaat" class="form-label fw-bold">Manfaat</label>
+                            <input type="text" class="form-control" id="manfaat" name="manfaat" value="{{ old('manfaat') }}" maxlength="100">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="fitur" class="form-label fw-bold">Fitur</label>
+                            <input type="text" class="form-control" id="fitur" name="fitur" value="{{ old('fitur') }}" maxlength="100">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="gambar" class="form-label fw-bold">Gambar</label>
+                            <input type="file" class="form-control" id="gambar" name="gambar" accept="image/*">
+                            <div class="form-text">Format: JPEG, PNG, JPG, GIF. Maksimal 2MB.</div>
+                        </div>
+
                         <div class="d-grid mt-4">
                             <button type="submit" class="btn btn-primary" style="background-color: var(--primary-color);">
                                 <i class="fas fa-save me-2"></i> Simpan Informasi

@@ -30,6 +30,12 @@
     .btn-action {
         margin: 0 2px;
     }
+    .table-image {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
 </style>
 
 <div class="container-fluid my-4">
@@ -38,7 +44,7 @@
             <div class="card shadow-lg">
                 <div class="card-header-pemetaan d-flex justify-content-between align-items-center">
                     <h4 class="card-title-pemetaan">
-                        <i class="fas fa-newspaper me-2"></i> Manajemen Informasi Landing Page
+                        <i class="fas fa-newspaper me-2"></i> Manajemen Informasi ISPO
                     </h4>
                     <a href="{{ route('admin.informasi.create') }}" class="btn btn-light">
                         <i class="fas fa-plus me-2"></i> Tambah Informasi
@@ -57,8 +63,10 @@
                             <thead>
                                 <tr>
                                     <th scope="col">#</th>
+                                    <th scope="col">Gambar</th>
                                     <th scope="col">Judul</th>
-                                    <th scope="col">Prinsip ISPO</th>
+                                    <th scope="col">Syarat ISPO</th>
+                                    <th scope="col">Deskripsi</th>
                                     <th scope="col">Terakhir Diperbarui</th>
                                     <th scope="col" class="text-center">Aksi</th>
                                 </tr>
@@ -67,14 +75,22 @@
                                 @forelse ($informasi as $item)
                                 <tr>
                                     <th scope="row">{{ $loop->iteration }}</th>
+                                    <td>
+                                        @if($item->gambar)
+                                            <img src="{{ asset('storage/informasi/' . $item->gambar) }}" alt="Gambar" class="table-image">
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $item->judul }}</td>
-                                    <td>{{ $item->prinsip_ispo ?? '-' }}</td>
+                                    <td>{{ $item->syarat_ispo ?? '-' }}</td>
+                                    <td>{{ $item->deskripsi ?? '-' }}</td>
                                     <td>{{ $item->updated_at->format('d M Y, H:i') }}</td>
                                     <td class="text-center">
                                         <a href="{{ route('admin.informasi.edit', $item->id) }}" class="btn btn-sm btn-warning btn-action" title="Edit">
                                             <i class="fas fa-pencil-alt"></i>
                                         </a>
-                                        <form action="{{ route('admin.informasi.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Anda yakin ingin menghapus data ini?');">
+                                        <form action="{{ route('admin.informasi.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Anda yakin ingin menghapus informasi ini?');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger btn-action" title="Hapus">
@@ -85,7 +101,7 @@
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="5" class="text-center">Belum ada data informasi.</td>
+                                    <td colspan="7" class="text-center">Belum ada data informasi.</td>
                                 </tr>
                                 @endforelse
                             </tbody>

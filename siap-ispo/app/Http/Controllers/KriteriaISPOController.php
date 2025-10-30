@@ -22,8 +22,9 @@ class KriteriaISPOController extends Controller
     {
         $request->validate([
             'nama_kriteria' => 'required|string|max:100',
-            'indikator' => 'required|string|max:100',
+            'indikator' => 'required|string|max:255',
             'bobot' => 'required|numeric|min:0|max:100',
+            'deskripsi' => 'nullable|string'
         ]);
 
         KriteriaISPO::create($request->all());
@@ -33,34 +34,39 @@ class KriteriaISPOController extends Controller
             ->with('success', 'Kriteria ISPO berhasil ditambahkan!');
     }
 
-    public function show(KriteriaISPO $kriterium)
+    public function show($id)
     {
-        return view('admin.kriteria.show', compact('kriterium'));
+        $kriteria = KriteriaISPO::findOrFail($id);
+        return view('admin.kriteria.show', compact('kriteria'));
     }
 
-    public function edit(KriteriaISPO $kriterium)
+    public function edit($id)
     {
-        return view('admin.kriteria.edit', compact('kriterium'));
+        $kriteria = KriteriaISPO::findOrFail($id);
+        return view('admin.kriteria.edit', compact('kriteria'));
     }
 
-    public function update(Request $request, KriteriaISPO $kriterium)
+    public function update(Request $request, $id)
     {
         $request->validate([
             'nama_kriteria' => 'required|string|max:100',
-            'indikator' => 'required|string|max:100',
+            'indikator' => 'required|string|max:255',
             'bobot' => 'required|numeric|min:0|max:100',
+            'deskripsi' => 'nullable|string'
         ]);
 
-        $kriterium->update($request->all());
+        $kriteria = KriteriaISPO::findOrFail($id);
+        $kriteria->update($request->all());
 
         return redirect()
             ->route('admin.kriteria.index')
             ->with('success', 'Kriteria ISPO berhasil diperbarui!');
     }
 
-    public function destroy(KriteriaISPO $kriterium)
+    public function destroy($id)
     {
-        $kriterium->delete();
+        $kriteria = KriteriaISPO::findOrFail($id);
+        $kriteria->delete();
 
         return redirect()
             ->route('admin.kriteria.index')

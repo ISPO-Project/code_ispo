@@ -7,14 +7,18 @@
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
+    <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
 
     <style>
-        /* CSS Styling Anda (Tidak diubah) */
+        /* CSS Styling */
         :root {
             --primary-color: #2c7c3d; /* Green for sustainability */
             --secondary-color: #f5a623; /* Gold for palm oil */
@@ -146,15 +150,15 @@
                         @auth
                         @if (Auth::user()->isAdmin())
                             <li class="nav-item">
-                             <a class="nav-link {{ request()->is('admin/dashboard') ? 'active' : '' }}"
-                                href="{{ route('admin.dashboard') }}">
-                                <i class="fas fa-chart-line me-1"></i> Dashboard
+                                <a class="nav-link {{ request()->is('admin/dashboard') ? 'active' : '' }}"
+                                   href="{{ route('admin.dashboard') }}">
+                                    <i class="fas fa-chart-line me-1"></i> Dashboard
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->is('admin/informasi*') ? 'active' : '' }}" 
-                                    href="{{ route('admin.informasi.index') }}"> 
-                                <i class="fa-solid fa-file me-1"></i> Informasi
+                                   href="{{ route('admin.informasi.index') }}"> 
+                                    <i class="fa-solid fa-file me-1"></i> Informasi
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -171,21 +175,14 @@
                             </li>
                         @elseif (Auth::user()->isPekebun())
                             <li class="nav-item">
-                               <a class="nav-link {{ request()->is('pekebun/dashboard') ? 'active' : '' }}"
+                                <a class="nav-link {{ request()->is('pekebun/dashboard') ? 'active' : '' }}"
                                    href="{{ route('pekebun.dashboard') }}">
-                                   <i class="fas fa-chart-line me-1"></i> Dashboard
+                                    <i class="fas fa-chart-line me-1"></i> Dashboard
                                 </a>
                             </li>
-                            {{-- <li class="nav-item">
-                                <a class="nav-link {{ request()->is('pekebun/pemetaan*') ? 'active' : '' }}"
-                                   href="{{ route('pekebun.pemetaan.map') }}">
-                                    <i class="fa-solid fa-map-location-dot me-1"></i> Pemetaan Lahan
-                                </a>
-                            </li> --}}
-                            <!-- MENU BARU: Lihat Semua Data -->
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->is('pekebun/pemetaan/*-all') ? 'active' : '' }}"
-                                href="{{ route('pekebun.pemetaan.map-all') }}">
+                                   href="{{ route('pekebun.pemetaan.map-all') }}">
                                     <i class="fa-solid fa-globe me-1"></i> Pemetaan
                                 </a>
                             </li>
@@ -198,6 +195,7 @@
                         @endif
                         @endauth
                     </ul>
+
                     <ul class="navbar-nav ms-auto">
                         @guest
                             @if (Route::has('login'))
@@ -244,5 +242,36 @@
         </main>
     </div>
 
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    
+    <!-- Custom JavaScript (optional) -->
+    <script>
+        // Auto-hide alerts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+
+    @stack('scripts')
 </body>
 </html>

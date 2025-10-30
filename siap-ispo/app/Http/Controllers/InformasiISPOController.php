@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\InformasiISPO;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class InformasiISPOController extends Controller
 {
     public function index()
     {
-        $informasi = InformasiISPO::all();
+        $informasi = InformasiISPO::latest()->get();
         return view('admin.informasi.index', compact('informasi'));
     }
 
@@ -22,11 +23,22 @@ class InformasiISPOController extends Controller
     {
         $request->validate([
             'judul' => 'required|string|max:100',
-            'prinsip_ispo' => 'nullable|string|max:100',
-            'konten' => 'required|string'
+            'syarat_ispo' => 'nullable|string|max:100',
+            'deskripsi' => 'nullable|string|max:100',
+            'manfaat' => 'nullable|string|max:100',
+            'fitur' => 'nullable|string|max:100',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        InformasiISPO::create($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('gambar')) {
+            $gambarName = time() . '.' . $request->gambar->extension();
+            $request->gambar->storeAs('public/informasi', $gambarName);
+            $data['gambar'] = $gambarName;
+        }
+
+        InformasiISPO::create($data);
 
         return redirect()->route('admin.informasi.index')
             ->with('success', 'Informasi berhasil ditambahkan!');
@@ -46,11 +58,27 @@ class InformasiISPOController extends Controller
     {
         $request->validate([
             'judul' => 'required|string|max:100',
-            'prinsip_ispo' => 'nullable|string|max:100',
-            'konten' => 'required|string'
+            'syarat_ispo' => 'nullable|string|max:100',
+            'deskripsi' => 'nullable|string|max:100',
+            'manfaat' => 'nullable|string|max:100',
+            'fitur' => 'nullable|string|max:100',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $informasi->update($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('gambar')) {
+            // Hapus gambar lama jika ada
+            if ($informasi->gambar) {
+                Storage::delete('public/informasi/' . $informasi->gambar);
+            }
+
+            $gambarName = time() . '.' . $request->gambar->extension();
+            $request->gambar->storeAs('public/informasi', $gambarName);
+            $data['gambar'] = $gambarName;
+        }
+
+        $informasi->update($data);
 
         return redirect()->route('admin.informasi.index')
             ->with('success', 'Informasi berhasil diperbarui!');
@@ -58,6 +86,11 @@ class InformasiISPOController extends Controller
 
     public function destroy(InformasiISPO $informasi)
     {
+        // Hapus gambar jika ada
+        if ($informasi->gambar) {
+            Storage::delete('public/informasi/' . $informasi->gambar);
+        }
+
         $informasi->delete();
 
         return redirect()->route('admin.informasi.index')

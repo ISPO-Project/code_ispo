@@ -10,5 +10,13 @@ class InformasiISPO extends Model
     use HasFactory;
 
     protected $table = 'informasi_ispo';
-    protected $guarded = ['id'];
+
+    protected $fillable = [
+        'judul',
+        'syarat_ispo',
+        'deskripsi',
+        'manfaat',
+        'fitur',
+        'gambar'
+    ];
 }
